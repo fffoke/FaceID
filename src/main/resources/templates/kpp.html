@@ -45,7 +45,12 @@
             align-content: center;
         }
 
+        /* Плитка целиком — ссылка на экран камеры /kpp/{slug} */
         .cam-tile {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
             position: relative;
             aspect-ratio: 4 / 3;
             background: #000;
@@ -96,7 +101,7 @@
             text-overflow: ellipsis;
         }
 
-        .cam-label:hover { color: var(--accent-light); }
+        .cam-tile:hover .cam-label { color: var(--accent-light); }
 
         .cam-hit-name {
             position: absolute;
@@ -308,16 +313,16 @@
 
     <div class="kpp-layout">
         <div class="cams" id="cams">
-            <div th:each="cam : ${cameras}" class="cam-tile"
+            <a th:each="cam : ${cameras}" class="cam-tile" th:href="@{/kpp/{n}(n=${cam.slug})}"
                 th:attr="data-camera=${cam.name},data-slug=${cam.slug},data-building=${cam.building}">
                 <img th:if="${cam.resolveStreamUrl() != null}" alt="Камера" style="display: none;"
                     th:attr="data-snapshot=@{/kpp/snapshot/{n}(n=${cam.slug})}">
                 <div class="cam-offline"
                     th:text="${cam.resolveStreamUrl() != null} ? 'Подключение...' : 'Нет видео'">Подключение...</div>
-                <a class="cam-label" th:href="@{/kpp/{n}(n=${cam.slug})}"
-                    th:text="${cam.building != null and cam.building != ''} ? ${cam.name} + ' · ' + ${cam.building} : ${cam.name}">KPP1</a>
+                <span class="cam-label"
+                    th:text="${cam.building != null and cam.building != ''} ? ${cam.name} + ' · ' + ${cam.building} : ${cam.name}">KPP1</span>
                 <div class="cam-hit-name"></div>
-            </div>
+            </a>
 
             <div th:if="${cameras == null or cameras.isEmpty()}" class="cams-empty">
                 Нет камер — добавьте их на странице <a href="/cameras" style="color: var(--accent);">Камеры</a>
